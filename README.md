@@ -33,3 +33,7 @@ npm install
 node check.mjs
 node sheet.mjs out.png
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
