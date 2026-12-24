@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mascot, live</title>
+<style>
+:root{--sky:#dfe5ea;--on:#22262b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--on);font:16px/1.5 system-ui,sans-serif;transition:background-color .4s}
+main{max-width:1180px;margin:auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+#stage{width:100%;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;position:relative;display:block}
+#stage canvas,#still{position:absolute;inset:0;width:100%;height:100%}
+.still{display:block;aspect-ratio:1;background:url(stills.png) no-repeat}
+h1{font-size:32px;line-height:1.1;margin:0 0 4px}p{margin:0 0 16px}
+#moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#moods button,.row button{border:0;border-radius:16px;background:#ffffffb8;color:#22262b;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;min-height:48px}
+#moods button{padding:4px 2px 8px}#moods button[aria-pressed=true]{background:#fff}
+#moods .still{width:min(100%,88px);margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.row button{padding:0 18px}.row .sw{width:48px;border:2px solid #0002}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.small{display:flex;gap:20px;align-items:end;margin-top:20px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#stage{max-width:420px;margin:auto}}
+</style>
+</head>
+<body>
+<main>
+  <button id="stage" type="button" aria-label="The mascot. Tap to tickle it"><span id="still" class="still"></span><canvas id="art" width="1200" height="1200" hidden></canvas></button>
+  <div>
+    <h1 id="name">Hello</h1><p id="note" aria-live="polite">Loading the live one.</p>
+    <div class="row"><button id="story" type="button">Play its job, start to end</button><button id="mix" type="button">Change moods at random</button><button id="slow" type="button" aria-pressed="false">Slow, a quarter speed</button></div>
+    <div class="row" id="skies" role="group" aria-label="Page colours"></div>
+    <div id="moods" role="group" aria-label="Moods"></div>
+    <div class="small"><canvas id="s24" width="96" height="96" style="width:24px"></canvas><canvas id="s48" width="192" height="192" style="width:48px"></canvas><canvas id="s96" width="384" height="384" style="width:96px"></canvas><span>24, 48 and 96 px</span></div>
+  </div>
+</main>
+<script src="canvaskit.js"></script>
+<script type="module">
+import { MOODS } from './moods.js'; import * as play from './play.js'; import { painter } from './paint.js'; import { pen } from './pen.js'; import { C } from './character.js';
+// The page: put your app's own page colours in SKIES and one real job in STORY, [mood, seconds].
+const SKIES = ['dfe5ea', 'ffffff', 'f2c14e', '4fb062', 'ff7a59', '101820'], STORY = [['idle', 1.2], ['receiving', 3.4], ['working', 5], ['found', 4], ['idle', 2]];
+const $ = (id) => document.getElementById(id), names = Object.keys(MOODS), COLS = 5, ROWS = Math.ceil(names.length / COLS);
+const cell = (el, m) => { const i = names.indexOf(m); el.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`; el.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${ROWS > 1 ? Math.floor(i / COLS) / (ROWS - 1) * 100 : 0}%`; };
+const quiet = matchMedia('(prefers-reduced-motion: reduce)'); let a = play.actor('idle'), live = false, line = null, pace = 1;
+const go = (m) => { play.act(a, m); $('name').textContent = m[0].toUpperCase() + m.slice(1); cell($('still'), m); for (const b of $('moods').children) b.setAttribute('aria-pressed', b.dataset.m === m); };
+for (const m of names) { const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.dataset.m = m; s.className = 'still'; cell(s, m); b.append(s, m); b.onclick = () => { line = null; go(m); }; $('moods').append(b); }
+for (const h of SKIES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = '#' + h; b.setAttribute('aria-label', 'Page colour ' + h); b.onclick = () => { const [r, g, bl] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); document.documentElement.style.setProperty('--sky', '#' + h); document.documentElement.style.setProperty('--on', r * 0.3 + g * 0.59 + bl * 0.11 < 110 ? '#ffffff' : '#22262b'); }; $('skies').append(b); }
+const run = (list) => { line = { list, i: -1, left: 0 }; };
+$('story').onclick = () => run(STORY); $('mix').onclick = () => run(Array.from({ length: 24 }, () => [names[Math.floor(Math.random() * names.length)], 0.4 + Math.random() * 1.6]));
+$('slow').onclick = () => { pace = pace === 1 ? 0.25 : 1; $('slow').setAttribute('aria-pressed', pace < 1); };
+$('stage').onclick = () => { line = null; go('laughing'); };
+$('stage').onpointermove = (e) => { const r = $('stage').getBoundingClientRect(); a.watch = [(e.clientX - r.left) / r.width * 720 - 360, (e.clientY - r.top) / r.height * 720 - 610]; a.aim = a.watch; }; $('stage').onpointerleave = () => { a.watch = null; };
+go('hello');
+try {
+  const CK = await CanvasKitInit({ locateFile: (f) => f }), views = [['art', 720, 360, 610, false], ['s24', 0], ['s48', 0], ['s96', 0]].map(([id]) => { const s = CK.MakeSWCanvasSurface(id); const g = pen(CK); return { id, s, g, paint: painter(g), w: $(id).width }; });
+  const draw = () => { for (const { id, s, g, paint, w } of views) { const c = s.getCanvas(); g.on(c); c.clear(CK.TRANSPARENT); c.save(); if (id === 'art') { c.scale(w / 720, w / 720); c.translate(360, 610); } else { const k = w / (C.tall + 100); c.translate(w / 2, w * 1.08); c.scale(k, k); } paint(a.now, play.lidOf(a)); c.restore(); s.flush(); } };
+  $('art').hidden = false; $('still').hidden = true; $('note').textContent = 'Its eyes follow your pointer. Tap it to tickle it.'; live = true; window.mascot = { a, go, play, draw };
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000) * pace; last = now;
+    if (line && (line.left -= dt) <= 0) { line.i++; if (line.i < line.list.length) { go(line.list[line.i][0]); line.left = line.list[line.i][1]; } else line = null; }
+    if (quiet.matches) { const h = play.hold(a.once?.mood ?? a.mood); a.now = h.now; a.still = true; } else { a.still = false; play.step(a, dt); }
+    draw(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+} catch (e) { $('note').textContent = 'Skia could not start here, so these are stills.'; console.error(e); }
+</script>
+</body>
+</html>

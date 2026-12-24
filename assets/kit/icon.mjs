@@ -1,0 +1,6 @@
+// The files an app keeps as pictures: node icon.mjs OUTDIR [page colour, FFFFFF]. icon.png 1024, icon-foreground.png for Android (its
+// middle 72 of 108 units show), favicon.png 48, face.png 192. Its face fills the square; a whole body is lost at 48 px.
+import fs from 'node:fs'; import path from 'node:path'; import { CK, pen, picture } from './skia.mjs'; import { C } from './character.mjs'; import { frame } from './play.mjs'; import { painter } from './paint.mjs';
+const [out, ground = 'FFFFFF'] = process.argv.slice(2); if (!out) throw new Error('node icon.mjs OUTDIR [RRGGBB]'); fs.mkdirSync(out, { recursive: true }); const g = pen(CK), paint = painter(g);
+const save = (name, w, part, clear) => { const s = CK.MakeSurface(w, w), c = s.getCanvas(); g.on(c); c.clear(clear ? CK.TRANSPARENT : CK.parseColorString('#' + ground)); const k = w * part / (C.face.w * 1.55), o = frame('idle', 0.6, { gaze: [0.15, 0.05, 1] }); c.translate(w / 2, w / 2); c.scale(k, k); c.translate(-o['face.x'], -o['face.y']); paint(o, 0, 0); s.flush(); fs.writeFileSync(path.join(out, name), picture(s)); s.delete(); };
+save('icon.png', 1024, 1); save('favicon.png', 48, 1); save('face.png', 192, 1); save('icon-foreground.png', 1024, 72 / 108, true); console.log(out);

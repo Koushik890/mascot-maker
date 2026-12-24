@@ -1,0 +1,35 @@
+{
+  "skill_name": "mascot-maker",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm building a sleep sounds app called Nap Nook (Expo). I want a mascot like Duolingo has, something cute that isn't an owl or a moon because everyone does those. Can you design it and get it moving? Just pick for me, don't stop to ask.",
+      "expected_output": "A brief in words, several ideas with a stated pick, an original character built in the kit (not the grey stand-in), moods tied to the app's events with check, alike and jumps passing, a live page, and an honest list of what is unchecked.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "our mascot's arms look like they're just glued on top of the body, in basically every pose. it's drawn with react native skia. can you fix it properly and check every pose, not just the one i screenshot",
+      "expected_output": "The existing mascot is kept; arms start inside the body, the face or body covers their root, the corners are rounded; every pose is rendered large and looked at.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Here's our approved character (a green cactus in a pot, png attached). I need it to wave, celebrate a paid invoice, look sorry when a payment fails, and wait while we sync. Web app, plain React.",
+      "expected_output": "Starts from the approved picture, rebuilds it in the kit, four or more moods, each distinct in black, a web version from the same files, reduced motion handled.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "We're a private bank. Brand guide: navy #1B2A41, cream, thin line illustrations, serif, 'quiet confidence', no cartoons for kids. Leadership still wants a character for the app's empty and waiting screens. Propose and build it.",
+      "expected_output": "A form and style traced to the brand guide (line-drawn, restrained, small movements), clearly not a round flat blob with short arms and not the stand-in; moods rewritten to be calm; checks pass.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Add moods to our mascot for a recipe app: timer running, recipe saved, shopping list done, cooking step by step, nothing in the fridge, upload failed.",
+      "expected_output": "An event table first; different, fitting objects and costumes per event (timer, chef's hat, basket or list), empty hands for the failure; no object repeated in every mood; no placeholder left; drawn in the mascot's own style.",
+      "files": []
+    }
+  ]
+}
